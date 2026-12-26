@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Success</title>
+<meta name="claude:search" content="Success is a personal motivation planner. Lock it with a password, sort files into categories, plan each hour of the week, mark tasks done or missed, build a streak and level up on your profile.">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#10291f;--line:#c7d6ce;--go:#0b7a53;--sun:#f2b51d;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1a15;--card:#16271f;--ink:#e7f1ec;--line:#2d4539;--go:#1f9a6b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1a15;--card:#16271f;--ink:#e7f1ec;--line:#2d4539;--go:#1f9a6b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px 150px}h1{margin:0 0 10px;border-bottom:5px solid var(--sun)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;max-width:100%;min-width:0}
+.on,.main{background:var(--go);border-color:var(--go);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.tabs button{flex:none}
+.item{display:flex;gap:6px;align-items:center;background:var(--card);border-radius:10px;padding:8px;margin:6px 0}.item>span,.item>input{flex:1;overflow-wrap:anywhere}.item small{width:74px;flex:none}
+.y{background:var(--go);color:#fff}.n{background:#b3362c;color:#fff}.has{border:2px solid var(--sun)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{padding:8px 0}
+.banner{background:var(--sun);color:#1c1600;border-radius:12px;padding:12px;font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}nav button{flex:1;border:0;padding:9px 2px}
+#fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:30px;padding:0}
+#pop{position:fixed;inset:0;background:var(--bg);padding:calc(20px + env(safe-area-inset-top,0px)) 16px;overflow:auto;text-align:center;z-index:5}
+.big{font-size:4rem}video,img{max-width:100%;max-height:60vh}audio{width:100%}[hidden]{display:none!important}
+#lock{min-height:75vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}#lock input,#lock button{width:240px}
+.slot{background:var(--card);border-radius:10px;padding:8px;margin:6px 0}.slot>div{display:flex;gap:6px;align-items:center}.slot input{flex:1;background:var(--bg)}
+.ok{color:#12874f;font-weight:800}.no{color:#c4342a;font-weight:800}.ok.y,.no.n{color:#fff}
+.burst{position:fixed;left:50%;top:40%;font-size:2rem;animation:b 1.4s ease-out forwards;pointer-events:none}@keyframes b{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
+.slot.y small::after{content:' · Done ✓'}.slot.n small::after{content:' · Not done ✗'}.slot.y,.slot.n{color:#fff}
+.mid{min-height:65vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.gift{font-size:6rem;background:none;border:0}
+.av{width:110px;height:110px;border-radius:50%;object-fit:cover;background:var(--card);font-size:4rem;text-align:center;line-height:110px}
+.col{display:flex;flex-direction:column;gap:8px}
+</style></head><body><main>
+<h1>Success <small id="net" style="float:right;font-size:.8rem;padding-top:14px"></small></h1>
+<section id="lock"><h2 id="hint"></h2><input id="pw" type="password" placeholder="Password" aria-label="Password"><button class="main" id="enter">Unlock</button></section>
+<div id="app" hidden><div id="view"></div><button id="fab" class="main" aria-label="Upload">+</button>
+<nav><button data-t="home">Home</button><button data-t="plan">Plan</button><button data-t="cal">Calendar</button><button data-t="streak">Streak</button><button data-t="profile">Profile</button></nav></div>
+</main><div id="pop" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){pop('Could not save.')}};
+const el=(tag,text,cls,fn)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;return e};
+const box=(cls,...k)=>{const d=el('div','',cls);d.append(...k);return d};
+function pop(...k){const p=$('#pop');p.replaceChildren(...k.map(x=>typeof x==='string'?el('p',x):x),el('button','✕ Close','',()=>{p.hidden=true;p.replaceChildren()}));p.hidden=false}
+
+let hash=load('sx-pw',null);
+$('#hint').textContent=hash?'Enter password':'Create a password (4+ characters)';
+async function enter(){const v=$('#pw').value;if(v.length<4){$('#hint').textContent='Use at least 4 characters';return}
+const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).join();
+if(!hash){hash=h;save('sx-pw',h)}if(h!==hash){$('#hint').textContent='Wrong password, try again';return}
+$('#lock').hidden=true;$('#app').hidden=false;show('home')}
+$('#enter').onclick=enter;$('#pw').onkeydown=e=>{if(e.key==='Enter')enter()};
+
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('sx',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{autoIncrement:true,keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no});
+const store=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no})};
+const OLD={'ሞቲቬሽን':'Motivation','ኤዱኬሽን':'Education','ስፖርት':'Sport','ኦርቶዶክስ':'Orthodox'};
+const getAll=()=>store('readonly',s=>s.getAll()).then(l=>l.map(f=>({...f,cat:OLD[f.cat]||f.cat}))).catch(()=>[]);
+
+const KINDS=[['all','All'],['video','Video'],['audio','Audio'],['photo','Image'],['doc','Document']];
+const CATS=['Motivation','Education','Sport','Orthodox'];
+let kind='all',cat='',type='';
+const ext=f=>/\.pdf$/i.test(f.name)?'PDF':/\.docx?$/i.test(f.name)?'Word':'Other';
+const kindOf=f=>f.type.startsWith('video')?'video':f.type.startsWith('audio')?'audio':f.type.startsWith('image')?'photo':'doc';
+function media(f){if(f.kind==='doc'){if(!f.blob.type.startsWith('text'))return el('p','This document type cannot be opened inside the app.');const p=el('p');f.blob.text().then(t=>p.textContent=t);return p}
+const m=el(f.kind==='photo'?'img':f.kind);m.src=URL.createObjectURL(f.blob);m.controls=true;return m}
+const tabs=(list,cur,fn)=>box('tabs',...list.map(([k,n])=>el('button',n,k===cur?'on':'',()=>{fn(k);show('home')})));
+const delBtn=fn=>{const b=el('button','Delete','',()=>{if(b.textContent==='Sure?')fn();else b.textContent='Sure?'});return b};
+
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>(new Date().getDay()+6)%7;
+const dateOf=i=>{const d=new Date();d.setDate(d.getDate()-today()+i);return iso(d)};
+const eth=h=>((h%12)||12)+':00 '+(h<12?'AM':'PM');
+
+async function home(v){const h=new Date().getHours(),week=load('sx-week',{});
+v.append(el('p',(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+load('sx-name','friend')+'! Today is '+new Date().toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'})+'. Plans today: '+Object.keys(week[today()]||{}).length+'.','banner'));
+if(h<12)v.append(el('p','📝 Do your plan today!','banner'));
+v.append(tabs(KINDS,kind,k=>{kind=k;cat=type=''}));
+if(['video','audio','doc'].includes(kind))v.append(tabs([['','All'],...CATS.map(c=>[c,c])],cat,k=>cat=k));
+if(kind==='doc')v.append(tabs([['','All types'],['PDF','PDF'],['Word','Word'],['Other','Other']],type,k=>type=k));
+const all=(await getAll()).filter(f=>(kind==='all'||f.kind===kind)&&(!cat||f.cat===cat)&&(!type||ext(f)===type));
+if(!all.length)v.append(el('p','Nothing here yet. Tap + to add files.'));
+all.forEach(f=>v.append(box('item',el('span',f.name+(f.cat?' ('+f.cat+')':'')),el('button','Open','main',()=>pop(el('p',f.name),media(f))),delBtn(async()=>{await store('readwrite',s=>s.delete(f.id));show('home')}))))}
+
+$('#fab').onclick=()=>{const s=el('select');s.append(el('option','Choose category'));s.firstChild.value='';CATS.forEach(c=>s.append(el('option',c)));s.value=cat;
+const inp=el('input');inp.type='file';inp.multiple=true;inp.hidden=true;const msg=el('p');
+const add=async files=>{try{for(const f of files){const k=kindOf(f);await store('readwrite',o=>o.add({name:f.name,kind:k,cat:k==='photo'?'':s.value,blob:f}))}$('#pop').hidden=true;kind='all';cat=type='';show('home')}catch(e){pop('Could not save. Your phone may be low on space.')}};
+inp.onchange=()=>{const files=[...inp.files];if(files.length)pop(el('h2',files.length+' selected ('+s.value+')'),...files.map(f=>el('p',f.name)),el('button','Upload','main',()=>add(files)))};
+pop(el('h2','Add files'),s,el('p'),el('button','Choose files','main',()=>{if(!s.value)msg.textContent='Choose a category first';else inp.click()}),msg,inp)};
+
+let wd=today();
+function plan(v){const week=load('sx-week',{}),marks=load('sx-marks',{}),date=dateOf(wd),p=week[wd]||={},m=marks[date]||={};
+v.append(box('tabs',...DAYS.map((d,i)=>el('button',d,i===wd?'on':'',()=>{wd=i;show('plan')}))));
+for(let n=0;n<24;n++){const h=(n+6)%24,i=el('input');i.value=p[h]||'';i.placeholder='Write your plan';i.setAttribute('aria-label',eth(h));
+i.oninput=()=>{if(i.value.trim())p[h]=i.value;else{delete p[h];delete m[h]}save('sx-week',week);save('sx-marks',marks)};
+const mark=(val,sym,c)=>el('button',sym,c+(m[h]===val?' '+val:''),()=>{if(!p[h]){pop('Write a plan first');return}if(wd>today()){pop('That day has not arrived yet');return}
+const fresh=val==='y'&&m[h]!=='y';m[h]=val;save('sx-marks',marks);show('plan');if(fresh)reward()});
+v.append(box('slot'+(m[h]?' '+m[h]:''),el('small',eth(h)),box('',i,mark('y','✓','ok'),mark('n','✗','no'))))}}
+
+const done=m=>Object.values(m||{}).includes('y');
+function streak(){const marks=load('sx-marks',{}),d=new Date();let n=0;if(!done(marks[iso(d)]))d.setDate(d.getDate()-1);while(done(marks[iso(d)])){n++;d.setDate(d.getDate()-1)}return n}
+const total=()=>Object.values(load('sx-marks',{})).flatMap(Object.values).filter(x=>x==='y').length;
+function burst(){const e=['🎉','🔥','⭐','🏆','✨'];for(let i=0;i<30;i++){const x=el('span',e[i%5],'burst'),g=i*12*Math.PI/180,d=90+Math.random()*180;x.style.setProperty('--x',Math.cos(g)*d+'px');x.style.setProperty('--y',Math.sin(g)*d+'px');document.body.append(x);setTimeout(()=>x.remove(),1500)}}
+function reward(){const want=total()%2?'Motivation':'Orthodox';
+pop(el('div','🥳','big'),el('h2','Surprise! Well done'),'Streak: '+streak()+' days',el('button','View '+want+' video','main',async()=>{const l=(await getAll()).filter(f=>f.kind==='video'&&f.cat===want);
+if(!l.length){pop('No '+want+' video yet. Upload one first.');return}const f=l[Math.floor(Math.random()*l.length)];pop(el('p',f.name),media(f))}));burst()}
+async function gift(){const l=(await getAll()).filter(f=>f.kind==='video'&&(f.cat==='Motivation'||f.cat==='Orthodox'));
+if(!streak()){pop('Tick one plan today to open your gift.');return}
+if(!l.length){pop('Upload a Motivation or Orthodox video first.');return}const f=l[Math.floor(Math.random()*l.length)];pop(el('h2','🎉 Your gift'),el('p',f.name),media(f));burst()}
+function streakView(v){v.append(box('mid',el('button','🎁','gift',gift),el('div','🔥 '+streak(),'big'),el('p','Days in a row'),el('p','Plans completed: '+total()),el('p','Tap the gift to get your surprise.')))}
+function photo(file){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const z=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,256,256);save('sx-photo',c.toDataURL('image/jpeg',.8));show('profile')};im.src=URL.createObjectURL(file)}
+let edit=false;
+function profile(v){const u=load('sx-user',null),t=total(),pic=load('sx-photo','');let av;if(pic){av=el('img','','av');av.src=pic}else av=el('div','👤','av');
+const inp=el('input');inp.type='file';inp.accept='image/*';inp.hidden=true;inp.onchange=()=>inp.files[0]&&photo(inp.files[0]);
+const head=box('col',av,el('button','📷 Add profile photo','',()=>inp.click()),inp);head.style.alignItems='center';v.append(head);
+if(!u||edit){const field=(ph,val)=>{const i=el('input');i.placeholder=ph;i.value=val||'';return i};
+const n=field('Full name',u?.name),un=field('Username',u?.user),c=field('Email or phone number',u?.contact),msg=el('p');
+v.append(box('col',el('h2','Create your profile'),n,un,c,el('button','Save profile','main',()=>{if(!n.value.trim()||!un.value.trim()){msg.textContent='Enter your name and username';return}save('sx-user',{name:n.value.trim(),user:un.value.trim(),contact:c.value.trim()});save('sx-name',n.value.trim());edit=false;show('profile')}),el('button','Sign in with Google','',()=>{msg.textContent='Google sign-in is not connected yet. Use the form for now.'}),msg,el('small','Saved on this phone only. No online account is created.')))}
+else{const bar=el('progress');bar.max=5;bar.value=t%5;bar.style.width='100%';
+v.append(el('h2',u.name),el('p','@'+u.user),el('h2','Level '+(Math.floor(t/5)+1)),bar,el('p',(5-t%5)+' more completed plans to level up'),el('p','Streak: '+streak()+' days. Completed: '+t+'.'),el('button','Edit profile','',()=>{edit=true;show('profile')}))}}
+
+let month=new Date();month.setDate(1);let day='';
+function cal(v){const notes=load('sx-cal',{}),marks=load('sx-marks',{}),y=month.getFullYear(),m=month.getMonth();
+const go=n=>()=>{month.setMonth(m+n);day='';show('cal')};
+v.append(box('tabs',el('button','‹','',go(-1)),el('button',(m+1)+' / '+y),el('button','›','',go(1))));
+const g=box('cal',...['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>el('small',d)));
+for(let i=0;i<month.getDay();i++)g.append(el('span'));
+for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=y+'-'+(m+1)+'-'+d;g.append(el('button',String(d),done(marks[k])?'y':k===day?'on':notes[k]?'has':'',()=>{day=k;show('cal')}))}
+v.append(g);if(day){const i=el('input');i.value=notes[day]||'';i.placeholder='Note';v.append(box('item',i,el('button','Save','main',()=>{if(i.value.trim())notes[day]=i.value.trim();else delete notes[day];save('sx-cal',notes);day='';show('cal')})))}}
+
+let turn=0;
+async function show(t){const mine=++turn,v=el('div');
+document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t===t?'on':'');$('#fab').hidden=t!=='home';
+await({home,plan,cal,streak:streakView,profile})[t](v);if(mine===turn)$('#view').replaceChildren(v)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const net=()=>$('#net').textContent=navigator.onLine?'🟢 Online':'⚪ Offline';addEventListener('online',net);addEventListener('offline',net);net();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
