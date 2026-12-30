@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Success</title>
+<meta name="claude:search" content="Success is a personal motivation planner. Lock it with a password, sort files into categories, plan each hour of the week, mark tasks done or missed, build a streak and level up on your profile.">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#10291f;--line:#c7d6ce;--go:#0b7a53;--sun:#f2b51d;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1a15;--card:#16271f;--ink:#e7f1ec;--line:#2d4539;--go:#1f9a6b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1a15;--card:#16271f;--ink:#e7f1ec;--line:#2d4539;--go:#1f9a6b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px 150px}h1{margin:0 0 10px;border-bottom:5px solid var(--sun)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;max-width:100%;min-width:0}
+.on,.main{background:var(--go);border-color:var(--go);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.tabs button{flex:none}
+.item{display:flex;gap:6px;align-items:center;background:var(--card);border-radius:10px;padding:8px;margin:6px 0}.item>span,.item>input{flex:1;overflow-wrap:anywhere}.item small{width:74px;flex:none}
+.y{background:var(--go);color:#fff}.n{background:#b3362c;color:#fff}.has{border:2px solid var(--sun)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{padding:8px 0}
+.banner{background:var(--sun);color:#1c1600;border-radius:12px;padding:12px;font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}nav button{flex:1;border:0;padding:9px 2px}
+#fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:30px;padding:0}
+#pop{position:fixed;inset:0;background:var(--bg);padding:calc(20px + env(safe-area-inset-top,0px)) 16px;overflow:auto;text-align:center;z-index:5}
+.big{font-size:4rem}video,img{max-width:100%;max-height:60vh}audio{width:100%}[hidden]{display:none!important}
+#lock{min-height:75vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}#lock input,#lock button{width:240px}
+.slot{background:var(--card);border-radius:10px;padding:8px;margin:6px 0}.slot>div{display:flex;gap:6px;align-items:center}.slot input{flex:1;background:var(--bg)}
+.ok{color:#12874f;font-weight:800}.no{color:#c4342a;font-weight:800}.ok.y,.no.n{color:#fff}
+.burst{position:fixed;left:50%;top:40%;font-size:2rem;animation:b 1.4s ease-out forwards;pointer-events:none}@keyframes b{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
+.slot.y small::after{content:' · Done ✓'}.slot.n small::after{content:' · Not done ✗'}.slot.y,.slot.n{color:#fff}
+.mid{min-height:65vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.gift{font-size:6rem;background:none;border:0}
+.av{width:110px;height:110px;border-radius:50%;object-fit:cover;background:var(--card);font-size:4rem;text-align:center;line-height:110px}
+.col{display:flex;flex-direction:column;gap:8px}
+.cards,.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cards button{text-align:left;padding:16px 10px;white-space:pre-line}
+.th{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-weight:800}
+.item>.info{flex:1;min-width:0}.info div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid .item{flex-direction:column;margin:0;min-width:0}.grid .th{width:100%;height:130px}.grid .info{width:100%}
+#player{position:fixed;inset:0;background:#000;color:#fff;z-index:8;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;font-size:6rem}.stage video,.stage img{width:100%;height:100%;max-height:100%;object-fit:contain}
+#player .row{display:flex;justify-content:center;gap:12px;padding:8px}#player input{width:100%}.hud{text-align:center;min-height:1.5em}.burst{z-index:9}
+.big6{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big6 button{min-height:130px;font-size:1.05rem;white-space:pre-line;font-weight:600}
+.bar{display:flex;gap:8px;align-items:center}.bar b{flex:1}
+.posters{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px -12px}.tile{position:relative;aspect-ratio:1;overflow:hidden;min-width:0}.tile .th{width:100%;height:100%;border-radius:0;font-size:1.6rem}.tile span{position:absolute;top:4px;right:6px;background:#0009;color:#fff;padding:0 6px;border-radius:8px;font-size:.8rem}
+#side{position:fixed;inset:0;background:#0008;z-index:4;display:flex;justify-content:flex-end}#side>div{width:min(75%,300px);background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 10px;overflow:auto}
+.rows{display:flex;flex-direction:column;gap:6px}.rows button{text-align:left;padding:14px}
+</style></head><body><main>
+<h1>Success <small id="net" style="float:right;font-size:.8rem;padding-top:14px"></small></h1>
+<section id="lock"><h2 id="hint"></h2><input id="pw" type="password" placeholder="Password" aria-label="Password"><button class="main" id="enter">Unlock</button></section>
+<div id="app" hidden><div id="view"></div><button id="fab" class="main" aria-label="Upload">+</button>
+<nav><button data-t="home">Home</button><button data-t="plan">Plan</button><button data-t="cal">Calendar</button><button data-t="streak">Streak</button><button data-t="profile">Profile</button></nav></div>
+</main><div id="pop" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){pop('Could not save.')}};
+const el=(tag,text,cls,fn)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;return e};
+const box=(cls,...k)=>{const d=el('div','',cls);d.append(...k);return d};
+function pop(...k){const p=$('#pop');p.replaceChildren(...k.map(x=>typeof x==='string'?el('p',x):x),el('button','✕ Close','',()=>{p.hidden=true;p.replaceChildren()}));p.hidden=false}
+
+let hash=load('sx-pw',null);
+$('#hint').textContent=hash?'Enter password':'Create a password (4+ characters)';
+async function enter(){const v=$('#pw').value;if(v.length<4){$('#hint').textContent='Use at least 4 characters';return}
+const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).join();
+if(!hash){hash=h;save('sx-pw',h)}if(h!==hash){$('#hint').textContent='Wrong password, try again';return}
+$('#lock').hidden=true;$('#app').hidden=false;show('home')}
+$('#enter').onclick=enter;$('#pw').onkeydown=e=>{if(e.key==='Enter')enter()};
+
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('sx',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{autoIncrement:true,keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no});
+const store=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no})};
+const OLD={'ሞቲቬሽን':'Motivation','ኤዱኬሽን':'Education','ስፖርት':'Sport','ኦርቶዶክስ':'Orthodox'};
+const getAll=()=>store('readonly',s=>s.getAll()).then(l=>l.map(f=>({...f,cat:OLD[f.cat]||f.cat}))).catch(()=>[]);
+
+const KINDS=[['all','All'],['video','Video'],['audio','Audio'],['photo','Image'],['doc','Document']];
+const CATS=['Motivation','Education','Sport','Orthodox','Work'];
+let kind='all',cat='',type='';
+const ext=f=>/\.pdf$/i.test(f.name)?'PDF':/\.docx?$/i.test(f.name)?'Word':'Other';
+const kindOf=f=>f.type.startsWith('video')?'video':f.type.startsWith('audio')?'audio':f.type.startsWith('image')?'photo':'doc';
+let url='';
+function closePlayer(){const p=$('#player');if(!p)return;const m=p.querySelector('video,audio');if(m)m.pause();p.remove();URL.revokeObjectURL(url)}
+function play(l,i){closePlayer();$('#pop').hidden=true;const f=l[i];if(!f)return;url=URL.createObjectURL(f.blob);
+if(f.kind==='doc'){const a=el('a','Open with another app');a.href=url;a.download=f.name;a.style.color='inherit';pop(el('h2',f.name),a);return}
+const p=el('div');p.id='player';const m=el(f.kind==='photo'?'img':f.kind);m.src=url;m.playsInline=true;
+const st=box('stage',m),hud=box('hud'),seek=el('input');seek.type='range';seek.value=0;
+if(f.kind==='audio')st.append('🎵');
+const timed=f.kind!=='photo',pp=el('button','⏯','',()=>m.paused?m.play():m.pause());
+if(timed){m.autoplay=true;m.ontimeupdate=()=>seek.value=m.currentTime/m.duration*100||0;seek.oninput=()=>m.currentTime=seek.value/100*m.duration}
+const step=n=>play(l,(i+n+l.length)%l.length);
+p.append(box('row',el('button','✕','',closePlayer),el('small',f.name.slice(0,28))),st,hud,...(timed?[seek]:[]),box('row',el('button','⏮','',()=>step(-1)),...(timed?[pp]:[]),el('button','⏭','',()=>step(1))));
+let x,y,mode,start,last=0,wait,br=1;
+st.onpointerdown=e=>{x=e.clientX;y=e.clientY;mode='';start=null;st.setPointerCapture(e.pointerId)};
+st.onpointermove=e=>{if(!e.buttons)return;const dx=e.clientX-x,dy=e.clientY-y;if(!mode&&Math.max(Math.abs(dx),Math.abs(dy))>15)mode=Math.abs(dx)>Math.abs(dy)?'x':'y';if(mode!=='y')return;
+const left=x<innerWidth/2;if(start===null)start=left?br:(m.volume??1);const n=Math.min(left?1.6:1,Math.max(left?.2:0,start-dy/250));
+if(left){br=n;st.style.filter='brightness('+n+')'}else if(timed)m.volume=n;else return;hud.textContent=(left?'☀️ ':'🔊 ')+Math.round(n*100)+'%'};
+st.onpointerup=e=>{if(mode==='x'){if(Math.abs(e.clientX-x)>60)step(e.clientX<x?1:-1);return}if(mode||!timed)return;
+if(Date.now()-last<300){clearTimeout(wait);last=0;const d=e.clientX<innerWidth/2?-20:20;m.currentTime=Math.max(0,m.currentTime+d);hud.textContent=(d>0?'+':'')+d+' s'}else{last=Date.now();wait=setTimeout(()=>pp.click(),300)}};
+document.body.append(p)}
+const size=n=>n>1e9?(n/1e9).toFixed(1)+' GB':n>1e6?(n/1e6).toFixed(1)+' MB':Math.ceil(n/1e3)+' kB';
+function thumb(f){if(f.kind==='photo'||f.kind==='video'){const t=el(f.kind==='photo'?'img':'video','','th');t.src=URL.createObjectURL(f.blob)+(f.kind==='video'?'#t=0.5':'');if(f.kind==='video'){t.muted=true;t.preload='metadata'}return t}
+return el('div',f.kind==='audio'?'🎵':ext(f)==='Other'?'📄':ext(f),'th')}
+const tabs=(list,cur,fn)=>box('tabs',...list.map(([k,n])=>el('button',n,k===cur?'on':'',()=>{fn(k);show('home')})));
+const delBtn=fn=>{const b=el('button','Delete','',()=>{if(b.textContent==='Sure?')fn();else b.textContent='Sure?'});return b};
+
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>(new Date().getDay()+6)%7;
+const dateOf=i=>{const d=new Date();d.setDate(d.getDate()-today()+i);return iso(d)};
+const eth=h=>((h%12)||12)+':00 '+(h<12?'AM':'PM');
+
+const SECS=[['video','🎬','Video'],['photo','🖼️','Image'],['audio','🎵','Audio'],['doc','📄','Document'],['download','⬇️','Downloads'],['app','📱','Apps']];
+const FOLDERS=['Orthodox','Motivation','Work','Education','Sport','Other'];
+const label=c=>c==='Other'?'Other Files':c,inFolder=(f,c)=>(FOLDERS.includes(f.cat)?f.cat:'Other')===c;
+let sec=null,folder=null;
+const open=(a,b)=>{sec=a;folder=b;history.pushState({a,b},'');show('home')};
+onpopstate=e=>{if($('#app').hidden)return;closePlayer();$('#pop').hidden=true;sec=e.state?.a||null;folder=e.state?.b||null;show('home')};
+async function home(v){const every=await getAll();$('#fab').hidden=!folder;
+const card=(icon,name,l,fn)=>el('button',icon+'\n'+name+'\n'+l.length+' files · '+size(l.reduce((a,f)=>a+f.blob.size,0)),'',fn);
+if(!sec){v.append(box('big6',...SECS.map(([k,i,n])=>card(i,n,every.filter(f=>f.kind===k),()=>open(k,null)))));return}
+const title=SECS.find(x=>x[0]===sec)[2],mine=every.filter(f=>f.kind===sec),grid=load('sx-view','list')==='grid';
+const head=box('bar',el('button','←','',()=>history.back()),el('b',folder?title+' · '+label(folder):title));v.append(head);
+if(!folder){v.append(el('p'),box('big6',...FOLDERS.map(c=>card('📁',label(c),mine.filter(f=>inFolder(f,c)),()=>open(sec,c)))));return}
+head.append(el('button',grid?'☰':'▦','',()=>{save('sx-view',grid?'list':'grid');show('home')}));
+const all=mine.filter(f=>inFolder(f,folder)).reverse();
+if(!all.length)v.append(el('p','Nothing here yet. Tap + to upload.'));
+const wrap=box(grid?'posters':'');v.append(wrap);
+all.forEach((f,i)=>{const t=thumb(f),go=()=>play(all,i);t.onclick=go;
+if(grid){const tile=box('tile',t,el('span',size(f.blob.size)));if(f.kind!=='photo'&&f.kind!=='video'){t.textContent=f.name.slice(0,30)}wrap.append(tile);return}
+const info=box('info',el('div',f.name),el('small',size(f.blob.size)+(f.date?' · '+new Date(f.date).toLocaleDateString('en',{month:'short',day:'numeric'}):'')));info.onclick=go;
+wrap.append(box('item',t,info,delBtn(async()=>{await store('readwrite',o=>o.delete(f.id));show('home')})))})}
+$('#fab').onclick=()=>{const k=sec,c=folder,inp=el('input');inp.type='file';inp.multiple=true;inp.accept={video:'video/*',audio:'audio/*',photo:'image/*',app:'.apk'}[k]||'';
+const add=async files=>{try{for(const f of files)await store('readwrite',o=>o.add({name:f.name,kind:k,cat:c,date:Date.now(),blob:f}));$('#pop').hidden=true;show('home')}catch(e){pop('Could not save. Your phone may be low on space.')}};
+inp.onchange=()=>{const files=[...inp.files];if(files.length)pop(el('h2',files.length+' selected'),...files.map(f=>el('p',f.name)),el('button','Upload','main',()=>add(files)))};inp.click()};
+
+let wd=today();
+function plan(v){if(new Date().getHours()<12&&load('sx-remind','on')==='on')v.append(el('p','📝 Do your plan today!','banner'));const week=load('sx-week',{}),marks=load('sx-marks',{}),date=dateOf(wd),p=week[wd]||={},m=marks[date]||={};
+v.append(box('tabs',...DAYS.map((d,i)=>el('button',d,i===wd?'on':'',()=>{wd=i;show('plan')}))));
+for(let n=0;n<24;n++){const h=(n+6)%24,i=el('input');i.value=p[h]||'';i.placeholder='Write your plan';i.setAttribute('aria-label',eth(h));
+i.oninput=()=>{if(i.value.trim())p[h]=i.value;else{delete p[h];delete m[h]}save('sx-week',week);save('sx-marks',marks)};
+const mark=(val,sym,c)=>el('button',sym,c+(m[h]===val?' '+val:''),()=>{if(!p[h]){pop('Write a plan first');return}if(wd>today()){pop('That day has not arrived yet');return}
+const fresh=val==='y'&&m[h]!=='y';m[h]=val;save('sx-marks',marks);show('plan');if(fresh)reward()});
+v.append(box('slot'+(m[h]?' '+m[h]:''),el('small',eth(h)),box('',i,mark('y','✓','ok'),mark('n','✗','no'))))}}
+
+const done=m=>Object.values(m||{}).includes('y');
+function streak(){const marks=load('sx-marks',{}),d=new Date();let n=0;if(!done(marks[iso(d)]))d.setDate(d.getDate()-1);while(done(marks[iso(d)])){n++;d.setDate(d.getDate()-1)}return n}
+const total=()=>Object.values(load('sx-marks',{})).flatMap(Object.values).filter(x=>x==='y').length;
+function burst(){const e=['🎉','🔥','⭐','🏆','✨'];for(let i=0;i<30;i++){const x=el('span',e[i%5],'burst'),g=i*12*Math.PI/180,d=90+Math.random()*180;x.style.setProperty('--x',Math.cos(g)*d+'px');x.style.setProperty('--y',Math.sin(g)*d+'px');document.body.append(x);setTimeout(()=>x.remove(),1500)}}
+function reward(){const want=total()%2?'Motivation':'Orthodox';
+pop(el('div','🥳','big'),el('h2','Surprise! Well done'),'Streak: '+streak()+' days',el('button','View '+want+' video','main',async()=>{const l=(await getAll()).filter(f=>f.kind==='video'&&f.cat===want);
+if(!l.length){pop('No '+want+' video yet. Upload one first.');return}const f=l[Math.floor(Math.random()*l.length)];play([f],0)}));burst()}
+async function gift(){const l=(await getAll()).filter(f=>f.kind==='video'&&(f.cat==='Motivation'||f.cat==='Orthodox'));
+if(!streak()){pop('Tick one plan today to open your gift.');return}
+if(!l.length){pop('Upload a Motivation or Orthodox video first.');return}const f=l[Math.floor(Math.random()*l.length)];play([f],0);burst()}
+function streakView(v){v.append(box('mid',el('button','🎁','gift',gift),el('div','🔥 '+streak(),'big'),el('p','Days in a row'),el('p','Plans completed: '+total()),el('p','Tap the gift to get your surprise.')))}
+function photo(file){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const z=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,256,256);save('sx-photo',c.toDataURL('image/jpeg',.8));show('profile')};im.src=URL.createObjectURL(file)}
+const theme=()=>{const t=load('sx-theme','');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};theme();
+async function digest(v){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).join()}
+const row=(t,fn)=>el('button',t,'',fn);
+function drawer(){const d=el('div'),shut=()=>d.remove(),go=fn=>()=>{shut();fn()};d.id='side';d.onclick=e=>{if(e.target===d)shut()};
+d.append(box('rows',el('h2','Menu'),row('👤 Edit profile',go(()=>{edit=true;show('profile')})),row('🔥 My streak',go(()=>show('streak'))),row('📝 My plan',go(()=>show('plan'))),row('📅 Calendar',go(()=>show('cal'))),row('🔒 Lock app',()=>location.reload()),row('⚙️ Settings',go(settings))));document.body.append(d)}
+function sheet(...k){pop(box('rows',...k))}
+function settings(){sheet(el('h2','Settings'),row('👤 Edit profile',()=>{$('#pop').hidden=true;edit=true;show('profile')}),row('🔑 Password',password),row('🛠️ App settings',prefs),row('💾 Storage',async()=>{const l=await getAll();sheet(el('h2','Storage'),el('p',l.length+' files · '+size(l.reduce((a,f)=>a+f.blob.size,0))),row('← Back',settings))}),row('ℹ️ About',()=>sheet(el('h2','Success'),el('p','Your files and plans stay on this phone.'),row('← Back',settings))))}
+function password(){const f=ph=>{const i=el('input');i.type='password';i.placeholder=ph;return i},o=f('Current password'),n=f('New password'),msg=el('p');
+sheet(el('h2','Password'),o,n,el('button','Change password','main',async()=>{if(await digest(o.value)!==hash)msg.textContent='Current password is wrong';else if(n.value.length<4)msg.textContent='Use at least 4 characters';else{hash=await digest(n.value);save('sx-pw',hash);o.value=n.value='';msg.textContent='Password changed'}}),msg,row('← Back',settings))}
+function prefs(){const pick=(t,key,def,opts)=>{const s=el('select');opts.forEach(([a,b])=>{const x=el('option',b);x.value=a;s.append(x)});s.value=load(key,def);s.onchange=()=>{save(key,s.value);theme()};return box('rows',el('small',t),s)};
+sheet(el('h2','App settings'),pick('Theme','sx-theme','',[['','Phone default'],['light','Light'],['dark','Dark']]),pick('File view','sx-view','list',[['list','List'],['grid','Posters']]),pick('Morning reminder','sx-remind','on',[['on','On'],['off','Off']]),row('← Back',settings))}
+let edit=false;
+function profile(v){const u=load('sx-user',null),t=total(),pic=load('sx-photo','');let av;if(pic){av=el('img','','av');av.src=pic}else av=el('div','👤','av');
+const inp=el('input');inp.type='file';inp.accept='image/*';inp.hidden=true;inp.onchange=()=>inp.files[0]&&photo(inp.files[0]);
+const dots=el('button','⋮','',drawer);dots.style.cssText='display:block;margin-left:auto';v.append(dots);const head=box('col',av,el('button','📷 Add profile photo','',()=>inp.click()),inp);head.style.alignItems='center';v.append(head);
+if(!u||edit){const field=(ph,val)=>{const i=el('input');i.placeholder=ph;i.value=val||'';return i};
+const n=field('Full name',u?.name),un=field('Username',u?.user),c=field('Email or phone number',u?.contact),msg=el('p');
+v.append(box('col',el('h2','Create your profile'),n,un,c,el('button','Save profile','main',()=>{if(!n.value.trim()||!un.value.trim()){msg.textContent='Enter your name and username';return}save('sx-user',{name:n.value.trim(),user:un.value.trim(),contact:c.value.trim()});save('sx-name',n.value.trim());edit=false;show('profile')}),el('button','Sign in with Google','',()=>{msg.textContent='Google sign-in is not connected yet. Use the form for now.'}),msg,el('small','Saved on this phone only. No online account is created.')))}
+else{const bar=el('progress');bar.max=5;bar.value=t%5;bar.style.width='100%';
+v.append(el('h2',u.name),el('p','@'+u.user),el('h2','Level '+(Math.floor(t/5)+1)),bar,el('p',(5-t%5)+' more completed plans to level up'),el('p','Streak: '+streak()+' days. Completed: '+t+'.'),el('button','Edit profile','',()=>{edit=true;show('profile')}))}}
+
+let month=new Date();month.setDate(1);let day='';
+function cal(v){const notes=load('sx-cal',{}),marks=load('sx-marks',{}),y=month.getFullYear(),m=month.getMonth();
+const go=n=>()=>{month.setMonth(m+n);day='';show('cal')};
+v.append(box('tabs',el('button','‹','',go(-1)),el('button',(m+1)+' / '+y),el('button','›','',go(1))));
+const g=box('cal',...['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>el('small',d)));
+for(let i=0;i<month.getDay();i++)g.append(el('span'));
+for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=y+'-'+(m+1)+'-'+d;g.append(el('button',String(d),done(marks[k])?'y':k===day?'on':notes[k]?'has':'',()=>{day=k;show('cal')}))}
+v.append(g);if(day){const i=el('input');i.value=notes[day]||'';i.placeholder='Note';v.append(box('item',i,el('button','Save','main',()=>{if(i.value.trim())notes[day]=i.value.trim();else delete notes[day];save('sx-cal',notes);day='';show('cal')})))}}
+
+let turn=0;
+async function show(t){const mine=++turn,v=el('div');
+document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t===t?'on':'');$('#fab').hidden=t!=='home';
+await({home,plan,cal,streak:streakView,profile})[t](v);if(mine===turn)$('#view').replaceChildren(v)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='home')sec=folder=null;show(b.dataset.t)});
+const net=()=>$('#net').textContent=navigator.onLine?'🟢 Online':'⚪ Offline';addEventListener('online',net);addEventListener('offline',net);net();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
